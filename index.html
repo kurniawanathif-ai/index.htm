@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<title>Digital Library - Athif Gusti Kurniawan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#172554;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center}
+header h2{font-size:21px}
+header p{font-size:12px;color:#bfdbfe;margin-top:5px}
+.container{max-width:1100px;margin:auto;padding:25px 18px}
+nav{display:flex;gap:9px;overflow-x:auto;margin-bottom:25px}
+nav button{border:0;padding:12px 18px;border-radius:9px;background:white;color:#334155;cursor:pointer;white-space:nowrap}
+nav button.active{background:#2563eb;color:white}
+.hero{background:linear-gradient(120deg,#1e3a8a,#2563eb);color:white;padding:28px;border-radius:16px;margin-bottom:22px}
+.hero h1{font-size:25px;margin-bottom:9px}
+.hero p{color:#dbeafe;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:25px}
+.stat,.panel,.book{background:white;padding:19px;border-radius:13px;box-shadow:0 3px 12px #0f172a0b}
+.stat p{color:#64748b;font-size:13px}
+.stat h2{font-size:27px;margin-top:10px;color:#1d4ed8}
+.section-title{margin:20px 0 15px;font-size:19px}
+.toolbar{display:flex;gap:10px;margin-bottom:18px}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px}
+button{cursor:pointer}
+.primary{background:#2563eb;color:white;border:0;padding:12px 17px;border-radius:9px}
+.danger{background:#fee2e2;color:#b91c1c;border:0;padding:9px 12px;border-radius:7px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px}
+.book{padding:12px}
+.cover{height:155px;background:#dbeafe;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:54px;margin-bottom:12px}
+.book h3{font-size:15px;margin-bottom:6px}
+.book p{font-size:12px;color:#64748b;margin-bottom:10px}
+.book button{width:100%;margin-top:5px}
+.badge{font-size:11px;background:#dcfce7;color:#166534;padding:5px 8px;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #e2e8f0}
+th{color:#64748b}
+.profile{text-align:center;padding:30px}
+.avatar{background:#dbeafe;color:#1d4ed8;width:75px;height:75px;border-radius:50%;display:grid;place-items:center;font-size:27px;margin:0 auto 15px}
+footer{text-align:center;color:#64748b;font-size:12px;padding:25px}
+.page{display:none}
+.page.show{display:block}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-content{background:white;padding:23px;border-radius:15px;width:100%;max-width:420px}
+.modal-content input{margin:8px 0 13px}
+.modal-content h2{margin-bottom:15px}
+@media(max-width:600px){
+header{padding:18px}
+header h2{font-size:17px}
+.container{padding:18px 13px}
+.stats{gap:8px}
+.stat{padding:12px}
+.stat h2{font-size:22px}
+.stat p{font-size:11px}
+.hero h1{font-size:21px}
+.toolbar{flex-direction:column}
+table{min-width:500px}
+.table-wrap{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h2>📚 Digital Library</h2>
+  <p>Perpustakaan Digital Mahasiswa</p>
+ </div>
+ <span>🎓 2026</span>
+</header>
+
+<div class="container">
+<nav>
+ <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+ <button onclick="showPage('catalog',this)">Katalog Buku</button>
+ <button onclick="showPage('loans',this)">Peminjaman</button>
+ <button onclick="showPage('profile',this)">Profil</button>
+</nav>
+
+<section id="dashboard" class="page show">
+ <div class="hero">
+  <h1>Selamat Datang! 👋</h1>
+  <p>Temukan buku favoritmu dan tingkatkan pengetahuan melalui Digital Library.</p>
+  <p style="margin-top:15px">Athif Gusti Kurniawan · 25110014</p>
+ </div>
+ <div class="stats">
+  <div class="stat"><p>Total Buku</p><h2 id="totalBooks">0</h2></div>
+  <div class="stat"><p>Sedang Dipinjam</p><h2 id="totalLoans">0</h2></div>
+  <div class="stat"><p>Total Transaksi</p><h2 id="totalHistory">0</h2></div>
+ </div>
+ <h2 class="section-title">📖 Buku Terbaru</h2>
+ <div class="books" id="latestBooks"></div>
+</section>
+
+<section id="catalog" class="page">
+ <h2 class="section-title">📚 Katalog Buku</h2>
+ <div class="toolbar">
+  <input id="search" placeholder="Cari judul atau penulis..." oninput="renderBooks()">
+  <button class="primary" onclick="openModal()">+ Tambah Buku</button>
+ </div>
+ <div class="books" id="bookList"></div>
+</section>
+
+<section id="loans" class="page">
+ <h2 class="section-title">📋 Riwayat Peminjaman</h2>
+ <div class="panel table-wrap">
+  <table>
+   <thead><tr><th>Buku</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+   <tbody id="loanList"></tbody>
+  </table>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <div class="panel profile">
+  <div class="avatar">👨‍🎓</div>
+  <h2>Athif Gusti Kurniawan</h2>
+  <p style="color:#64748b;margin:10px">Mahasiswa Semester 3</p>
+  <hr style="margin:20px 0;border:0;border-top:1px solid #e2e8f0">
+  <p><b>NPM:</b> 25110014</p>
+  <p style="margin-top:12px"><b>Mata Kuliah:</b> Pemrograman Mobile</p>
+  <p style="margin-top:12px"><b>Projek:</b> Perpustakaan Digital</p>
+  <p style="margin-top:12px"><b>Tahun Akademik:</b> 2026</p>
+ </div>
+</section>
+</div>
+
+<div class="modal" id="bookModal">
+ <div class="modal-content">
+  <h2>Tambah Buku Baru</h2>
+  <label>Judul Buku</label>
+  <input id="newTitle" placeholder="Masukkan judul buku">
+  <label>Nama Penulis</label>
+  <input id="newAuthor" placeholder="Masukkan nama penulis">
+  <label>Kategori</label>
+  <input id="newCategory" placeholder="Contoh: Teknologi">
+  <label>Jumlah Stok</label>
+  <input id="newStock" type="number" min="1" value="1">
+  <button class="primary" onclick="addBook()">Simpan Buku</button>
+  <button class="danger" onclick="closeModal()">Batal</button>
+ </div>
+</div>
+
+<footer>
+ Digital Library © 2026<br>
+ Dibuat oleh Athif Gusti Kurniawan · NPM 25110014
+</footer>
+
+<script>
+const initialBooks=[
+ {id:1,title:"Pemrograman Java",author:"Abdul Kadir",category:"Teknologi",stock:4},
+ {id:2,title:"Dasar-Dasar HTML dan CSS",author:"Jubilee Enterprise",category:"Teknologi",stock:3},
+ {id:3,title:"Belajar JavaScript",author:"R. S. Pressman",category:"Teknologi",stock:5},
+ {id:4,title:"Laskar Pelangi",author:"Andrea Hirata",category:"Novel",stock:2},
+ {id:5,title:"Bumi Manusia",author:"Pramoedya Ananta Toer",category:"Novel",stock:3},
+ {id:6,title:"Algoritma dan Pemrograman",author:"Rinaldi Munir",category:"Pendidikan",stock:4}
+];
+
+let books=JSON.parse(localStorage.getItem("libraryBooks"))||initialBooks;
+let loans=JSON.parse(localStorage.getItem("libraryLoans"))||[];
+
+function save(){
+ localStorage.setItem("libraryBooks",JSON.stringify(books));
+ localStorage.setItem("libraryLoans",JSON.stringify(loans));
+ updateDashboard();
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="catalog")renderBooks();
+ if(id==="loans")renderLoans();
+}
+
+function updateDashboard(){
+ document.getElementById("totalBooks").textContent=books.reduce((s,b)=>s+b.stock,0);
+ document.getElementById("totalLoans").textContent=loans.filter(l=>l.status==="Dipinjam").length;
+ document.getElementById("totalHistory").textContent=loans.length;
+ document.getElementById("latestBooks").innerHTML=books.slice(0,3).map(book=>`
+ <div class="book">
+  <div class="cover">📘</div>
+  <h3>${escapeHTML(book.title)}</h3>
+  <p>${escapeHTML(book.author)}</p>
+  <span class="badge">Stok: ${book.stock}</span>
+ </div>`).join("");
+}
+
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function renderBooks(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=books.filter(b=>
+ b.title.toLowerCase().includes(q)||
+ b.author.toLowerCase().includes(q)||
+ b.category.toLowerCase().includes(q)
+ );
+ document.getElementById("bookList").innerHTML=filtered.length?filtered.map(b=>`
+ <div class="book">
+  <div class="cover">📚</div>
+  <h3>${escapeHTML(b.title)}</h3>
+  <p>Penulis: ${escapeHTML(b.author)}</p>
+  <p>Kategori: ${escapeHTML(b.category)}</p>
+  <span class="badge">Stok: ${b.stock}</span>
+  <button class="primary" ${b.stock<1?"disabled":""} onclick="borrowBook(${b.id})">Pinjam Buku</button>
+ </div>`).join(""):"<p>Buku tidak ditemukan.</p>";
+}
+
+function borrowBook(id){
+ const book=books.find(b=>b.id===id);
+ if(!book||book.stock<1)return alert("Stok buku habis!");
+ if(!confirm("Pinjam buku "+book.title+"?"))return;
+ book.stock--;
+ loans.push({
+ id:Date.now(),bookId:id,title:book.title,
+ date:new Date().toLocaleDateString("id-ID"),
+ status:"Dipinjam"
+ });
+ save();
+ renderBooks();
+ alert("Buku berhasil dipinjam!");
+}
+
+function renderLoans(){
+ document.getElementById("loanList").innerHTML=loans.length?
+ [...loans].reverse().map(l=>`
+ <tr>
+ <td>${escapeHTML(l.title)}</td>
+ <td>${escapeHTML(l.date)}</td>
+ <td>${l.status==="Dipinjam"?"🟢 Dipinjam":"Dikembalikan"}</td>
+ <td>${l.status==="Dipinjam"?`<button class="primary" onclick="returnBook(${l.id})">Kembalikan</button>`:"Selesai"}</td>
+ </tr>`).join(""):'<tr><td colspan="4">Belum ada transaksi.</td></tr>';
+}
+
+function returnBook(id){
+ const loan=loans.find(l=>l.id===id);
+ if(!loan||loan.status!=="Dipinjam")return;
+ if(!confirm("Kembalikan buku ini?"))return;
+ loan.status="Dikembalikan";
+ const book=books.find(b=>b.id===loan.bookId);
+ if(book)book.stock++;
+ save();
+ renderLoans();
+ alert("Buku berhasil dikembalikan!");
+}
+
+function openModal(){
+ document.getElementById("bookModal").classList.add("show");
+}
+function closeModal(){
+ document.getElementById("bookModal").classList.remove("show");
+}
+
+function addBook(){
+ const title=document.getElementById("newTitle").value.trim();
+ const author=document.getElementById("newAuthor").value.trim();
+ const category=document.getElementById("newCategory").value.trim();
+ const stock=Number(document.getElementById("newStock").value);
+ if(!title||!author||!category||!Number.isInteger(stock)||stock<1)
+ return alert("Lengkapi data buku dengan benar!");
+ books.push({id:Date.now(),title,author,category,stock});
+ save();
+ renderBooks();
+ closeModal();
+ ["newTitle","newAuthor","newCategory"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("newStock").value=1;
+ alert("Buku berhasil ditambahkan!");
+}
+
+updateDashboard();
+renderBooks();
+</script>
+</body>
+</html>
